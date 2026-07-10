@@ -1,0 +1,6 @@
+{
+  "name": "Cruz Salguero Procesal",
+  "description": "Servicio jurídico freelance de alta especialidad en derecho procesal civil y mercantil.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

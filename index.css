@@ -1,0 +1,441 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { 
+  Scale, 
+  FileText, 
+  Gavel, 
+  Search, 
+  Info, 
+  DollarSign, 
+  CheckCircle2, 
+  Mail, 
+  Phone,
+  HelpCircle
+} from "lucide-react";
+
+interface PricingItem {
+  id: string;
+  category: "declarativos" | "especiales" | "solicitudes" | "defensas" | "recursos";
+  title: string;
+  originalPriceText: string;
+  price: number;
+  priceNotes?: string;
+  isConditional: boolean;
+  legalBasis?: string;
+}
+
+interface PricingTableProps {
+  onAddAlert: (type: "success" | "warning" | "info" | "quote" | "confidential", title: string, message: string) => void;
+}
+
+export default function PricingTable({ onAddAlert }: PricingTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeCategory, setActiveCategory] = useState<string>("todos");
+
+  // Prices from the portfolio image, increased by +$25 as requested
+  const pricingData: PricingItem[] = [
+    {
+      id: "proc-comun",
+      category: "declarativos",
+      title: "Proceso Declarativo Común",
+      originalPriceText: "$ 250.00",
+      price: 275.00,
+      isConditional: false,
+      legalBasis: "Art. 239 y sgtes. CPCM"
+    },
+    {
+      id: "proc-abreviado",
+      category: "declarativos",
+      title: "Proceso Declarativo Abreviado",
+      originalPriceText: "$ 150.00",
+      price: 175.00,
+      isConditional: false,
+      legalBasis: "Art. 241 y sgtes. CPCM"
+    },
+    {
+      id: "proc-especiales",
+      category: "especiales",
+      title: "Procesos Especiales (Ejecutivo, Inquilinato, Posesorio, Monitorio)",
+      originalPriceText: "$ 200.00",
+      price: 225.00,
+      priceNotes: "En el caso de un proceso ejecutivo variará en cuanto al monto del saldo e intereses que se pretende recuperar.",
+      isConditional: true,
+      legalBasis: "Art. 457, 471 y sgtes. CPCM"
+    },
+    {
+      id: "desalojo",
+      category: "solicitudes",
+      title: "Solicitud de Desalojo de Inmueble (Ley Especial para la Garantía de la Propiedad o Posesión Regular de Inmuebles)",
+      originalPriceText: "$ 150.00",
+      price: 175.00,
+      priceNotes: "Sede Juzgado de Paz.",
+      isConditional: false,
+      legalBasis: "Decreto Legislativo N° 23 / J. de Paz"
+    },
+    {
+      id: "diligencias-preliminares",
+      category: "solicitudes",
+      title: "Diligencias Preliminares",
+      originalPriceText: "$ 100.00",
+      price: 125.00,
+      isConditional: false,
+      legalBasis: "Art. 255 CPCM"
+    },
+    {
+      id: "aceptacion-herencia",
+      category: "solicitudes",
+      title: "Solicitud de Aceptación de Herencia",
+      originalPriceText: "$ 100.00",
+      price: 125.00,
+      isConditional: false,
+      legalBasis: "Jurisdicción Voluntaria / Civil"
+    },
+    {
+      id: "conciliacion",
+      category: "solicitudes",
+      title: "Solicitud de Conciliación",
+      originalPriceText: "$ 150.00",
+      price: 175.00,
+      priceNotes: "Sede Juzgado de Paz.",
+      isConditional: false,
+      legalBasis: "Art. 246 CPCM / J. de Paz"
+    },
+    {
+      id: "subsanacion",
+      category: "defensas",
+      title: "Subsanación de Prevenciones",
+      originalPriceText: "$ 75.00",
+      price: 100.00,
+      priceNotes: "Varía según los días cercanos a finalizar el plazo concedido por el Juzgado.",
+      isConditional: true,
+      legalBasis: "Fase inadmisibilidad CPCM"
+    },
+    {
+      id: "contestacion-comun",
+      category: "defensas",
+      title: "Contestación de la Demanda en Proceso Declarativo Común",
+      originalPriceText: "$ 150.00",
+      price: 175.00,
+      priceNotes: "Varía según los días cercanos a finalizar el plazo concedido por el Juzgado.",
+      isConditional: true,
+      legalBasis: "Art. 283 CPCM"
+    },
+    {
+      id: "contestacion-reconvencion",
+      category: "defensas",
+      title: "Contestación y Reconvención de la Demanda en Proceso Declarativo Común",
+      originalPriceText: "$ 250.00",
+      price: 275.00,
+      priceNotes: "Varía según los días cercanos a finalizar el plazo concedido por el Juzgado.",
+      isConditional: true,
+      legalBasis: "Art. 285 CPCM"
+    },
+    {
+      id: "contestacion-especiales",
+      category: "defensas",
+      title: "Contestación en Procesos Especiales (Ejecutivo, Inquilinato, Posesorio, Monitorio)",
+      originalPriceText: "$ 150.00",
+      price: 175.00,
+      priceNotes: "En el caso de un proceso ejecutivo variará en cuanto al monto del saldo e intereses reclamados.",
+      isConditional: true,
+      legalBasis: "Oposición formal CPCM"
+    },
+    {
+      id: "impugnaciones",
+      category: "recursos",
+      title: "Impugnaciones y Recursos",
+      originalPriceText: "$ 250.00",
+      price: 275.00,
+      isConditional: false,
+      legalBasis: "Apelaciones y Casación CPCM"
+    }
+  ];
+
+  const categories = [
+    { id: "todos", name: "Todos los Servicios" },
+    { id: "declarativos", name: "Declarativos" },
+    { id: "especiales", name: "Especiales" },
+    { id: "solicitudes", name: "Solicitudes y Trámites" },
+    { id: "defensas", name: "Defensas y Contestaciones" },
+    { id: "recursos", name: "Impugnaciones" }
+  ];
+
+  // Filter based on search term & category selection
+  const filteredData = pricingData.filter(item => {
+    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          (item.legalBasis && item.legalBasis.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesCategory = activeCategory === "todos" || item.category === activeCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("cruzsalgueroerick@gmail.com");
+    onAddAlert(
+      "success",
+      "Correo Copiado",
+      "La dirección cruzsalgueroerick@gmail.com ha sido copiada al portapapeles."
+    );
+  };
+
+  return (
+    <section id="honorarios" className="py-24 bg-[#FDFBF7] relative overflow-hidden border-t border-slate-100">
+      {/* Decorative gradients */}
+      <div className="absolute top-1/4 right-0 w-96 h-96 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-brand-navy/5 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
+        {/* Section Heading */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs font-semibold text-brand-navy font-mono tracking-widest uppercase mb-3 block">
+            PORTAFOLIO DE HONORARIOS PROFESIONALES
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-serif text-brand-navy tracking-tight leading-tight">
+            Transparencia técnica y tarifas estructuradas.
+          </h2>
+          <div className="h-1 w-12 bg-brand-gold mx-auto mt-4 rounded-full" />
+          <p className="text-sm text-brand-slate mt-4 leading-relaxed">
+            Consulte nuestra propuesta de honorarios detallada para la colaboración a despachos jurídicos en El Salvador. Tarifas competitivas de back office diseñadas para escalar la efectividad de su firma.
+          </p>
+        </div>
+
+        {/* Portfolio Brand Header Card (Styled after the printed page) */}
+        <div className="bg-white border border-slate-200 rounded-lg p-6 sm:p-8 mb-12 shadow-md shadow-slate-100/50 text-left relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1.5 h-full bg-brand-gold" />
+          
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 bg-brand-slate-light border border-slate-200 flex items-center justify-center rounded-sm text-brand-navy flex-shrink-0 shadow-sm">
+                <span className="font-serif font-bold text-2xl italic">EC</span>
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-brand-navy font-serif tracking-tight">
+                  Msc. Erick Cruz Salguero
+                </h3>
+                <p className="text-xs text-brand-gold font-mono uppercase tracking-wider mt-0.5">
+                  Consultoría Jurídica Civil, Mercantil & Laboral
+                </p>
+                <p className="text-[11px] text-brand-slate mt-1 max-w-xl">
+                  Especialista con visión judicial y 15 años de experiencia en redacción de proyectos de sentencias y resoluciones complejas.
+                </p>
+              </div>
+            </div>
+
+            {/* Direct contact badges from portfolio */}
+            <div className="flex flex-col sm:flex-row gap-3 md:flex-col lg:flex-row text-xs">
+              <div 
+                onClick={handleCopyEmail}
+                className="flex items-center gap-2.5 bg-brand-slate-light hover:bg-slate-100 border border-slate-200 py-2.5 px-4 rounded-sm text-brand-navy font-mono cursor-pointer transition-all shadow-sm"
+              >
+                <Mail className="w-4 h-4 text-brand-gold" />
+                <span>cruzsalgueroerick@gmail.com</span>
+              </div>
+              <a 
+                href="https://wa.me/50371769999" 
+                target="_blank" 
+                rel="noreferrer"
+                className="flex items-center gap-2.5 bg-brand-slate-light hover:bg-slate-100 border border-slate-200 py-2.5 px-4 rounded-sm text-brand-navy font-mono transition-all shadow-sm"
+              >
+                <Phone className="w-4 h-4 text-brand-gold" />
+                <span>(503) 7176-9999</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters and Search controls */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8">
+          {/* Tabs for categories */}
+          <div className="flex flex-wrap gap-1.5 justify-start">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`py-1.5 px-3.5 rounded-sm text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                  activeCategory === cat.id
+                    ? "bg-brand-navy border-brand-navy text-white shadow-sm"
+                    : "bg-white border-slate-200 text-brand-slate hover:bg-slate-50 hover:text-brand-navy"
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Search bar */}
+          <div className="relative min-w-[260px]">
+            <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-brand-slate" />
+            <input
+              type="text"
+              placeholder="Buscar trámite..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 pr-4 py-2 w-full bg-white border border-slate-200 text-xs text-brand-navy rounded-sm placeholder-brand-slate/60 focus:outline-none focus:border-brand-navy transition-colors shadow-sm"
+            />
+          </div>
+        </div>
+
+        {/* Main Pricing Table */}
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-lg shadow-slate-200/50 mb-12">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-brand-slate-light border-b border-slate-200 text-xs font-bold text-brand-navy uppercase tracking-wider">
+                  <th className="py-4 px-6 font-mono font-bold">Concepto procesal / Trámite legal</th>
+                  <th className="py-4 px-6 font-mono font-bold text-right w-52">Honorarios</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-150">
+                <AnimatePresence initial={false}>
+                  {filteredData.length > 0 ? (
+                    filteredData.map((item) => (
+                      <motion.tr
+                        key={item.id}
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="hover:bg-slate-50/50 transition-colors"
+                      >
+                        {/* Concept details */}
+                        <td className="py-4 px-6">
+                          <div className="flex flex-col gap-1 text-left">
+                            <span className="text-xs font-bold text-brand-navy font-serif leading-snug">
+                              {item.title}
+                            </span>
+                            {item.priceNotes && (
+                              <span className="text-[10px] text-brand-slate leading-relaxed flex items-start gap-1">
+                                <Info className="w-3.5 h-3.5 text-brand-gold flex-shrink-0 mt-0.5" />
+                                <span>{item.priceNotes}</span>
+                              </span>
+                            )}
+                          </div>
+                        </td>
+
+                        {/* Price columns */}
+                        <td className="py-4 px-6 text-right">
+                          <div className="flex flex-col items-end">
+                            <span className="text-sm font-bold text-brand-navy font-mono tracking-wider">
+                              $ {item.price.toFixed(2)}
+                            </span>
+                          </div>
+                        </td>
+                      </motion.tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={2} className="py-12 px-6 text-center">
+                        <div className="flex flex-col items-center justify-center text-brand-slate gap-2">
+                          <HelpCircle className="w-8 h-8 text-brand-gold opacity-80" />
+                          <p className="text-xs font-medium">No se encontraron servicios que coincidan con la búsqueda.</p>
+                          <button 
+                            onClick={() => { setSearchTerm(""); setActiveCategory("todos"); }}
+                            className="mt-2 text-[10px] font-bold text-brand-navy hover:underline uppercase tracking-wider"
+                          >
+                            Restablecer Filtros
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Bottom grid: Other aspects & disclaimers */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-left">
+          
+          {/* Other Aspects Column */}
+          <div className="md:col-span-7 bg-white border border-slate-200 rounded-lg p-6 shadow-md shadow-slate-100/50">
+            <h4 className="text-xs font-bold text-brand-navy font-mono tracking-widest uppercase mb-5 flex items-center gap-1.5">
+              <Gavel className="w-4 h-4 text-brand-gold" />
+              OTROS ASPECTOS Y CO-CONDUCCIÓN INCLUIDA
+            </h4>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex items-start gap-3 p-3 bg-brand-slate-light border border-slate-200/80 rounded-sm">
+                <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
+                <div>
+                  <h5 className="text-xs font-bold text-brand-navy">Investigación previa</h5>
+                  <p className="text-[10px] text-brand-slate mt-0.5">Análisis profundo del expediente y precedentes jurisprudenciales.</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3 bg-brand-slate-light border border-slate-200/80 rounded-sm">
+                <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
+                <div>
+                  <h5 className="text-xs font-bold text-brand-navy">Asesoría procesal</h5>
+                  <p className="text-[10px] text-brand-slate mt-0.5">Acompañamiento técnico estratégico durante todo el proceso.</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3 bg-brand-slate-light border border-slate-200/80 rounded-sm">
+                <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
+                <div>
+                  <h5 className="text-xs font-bold text-brand-navy">Escritos necesarios</h5>
+                  <p className="text-[10px] text-brand-slate mt-0.5">Producción técnica de todas las piezas esenciales complementarias.</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3 bg-brand-slate-light border border-slate-200/80 rounded-sm">
+                <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
+                <div>
+                  <h5 className="text-xs font-bold text-brand-navy">Esquema de bonos</h5>
+                  <p className="text-[10px] text-brand-slate mt-0.5">Opción de gratificación o incentivo adicional por resultado favorable obtenido.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Guidelines & Urgency Notice */}
+          <div className="md:col-span-5 bg-brand-navy text-white rounded-lg p-6 flex flex-col justify-between relative overflow-hidden shadow-lg shadow-brand-navy/15">
+            {/* Elegant faint gold circle backdrop */}
+            <div className="absolute -bottom-20 -right-20 w-48 h-48 bg-brand-gold/10 rounded-full blur-2xl pointer-events-none" />
+            
+            <div>
+              <span className="text-[9px] font-bold text-brand-gold font-mono tracking-widest uppercase block mb-2">
+                NOTAS PROCESALES Y EXCLUSIONES
+              </span>
+              <h4 className="text-base font-bold font-serif tracking-tight mb-4">
+                Condiciones de contratación y plazos.
+              </h4>
+              
+              <ul className="space-y-3 text-[11px] leading-relaxed text-slate-200">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-brand-gold font-bold mt-0.5">•</span>
+                  <span><strong>Tasas y aranceles:</strong> Las tasas procesales, aranceles de registro, publicaciones de edictos y gastos de notificación no están incluidos en los honorarios de redacción.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-brand-gold font-bold mt-0.5">•</span>
+                  <span><strong>Urgencias procesales:</strong> Casos con vencimientos inferiores a 48 horas pueden estar sujetos a un recargo técnico por habilitación de horario extraordinario.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="text-brand-gold font-bold mt-0.5">•</span>
+                  <span><strong>Garantía de Confidencialidad:</strong> Todo encargo inicia formalmente con la firma de un Acuerdo de Confidencialidad Recíproco (NDA).</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              onClick={() => {
+                onAddAlert(
+                  "quote",
+                  "Iniciando Diagnóstico",
+                  "Se ha seleccionado el bloque de agenda para la cotización técnica. Complete el formulario inferior."
+                );
+                document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="mt-6 w-full bg-white hover:bg-slate-100 text-brand-navy py-3 rounded-sm text-xs font-bold tracking-widest uppercase border border-white transition-all cursor-pointer shadow-sm text-center"
+            >
+              Agendar Diagnóstico con estos Honorarios
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+  );
+}

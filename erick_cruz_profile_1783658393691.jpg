@@ -1,0 +1,237 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import Services from "./components/Services";
+import PricingTable from "./components/PricingTable";
+import HowIWork from "./components/HowIWork";
+import Profile from "./components/Profile";
+import TargetAudience from "./components/TargetAudience";
+import ContactForm from "./components/ContactForm";
+import AlertNotification, { AlertData, AlertType } from "./components/AlertNotification";
+import { ArrowUp, ShieldCheck, Scale, Mail, Info, Gavel } from "lucide-react";
+
+export default function App() {
+  const [alerts, setAlerts] = useState<AlertData[]>([]);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Function to add a floating alert dynamically
+  const handleAddAlert = (
+    type: AlertType,
+    title: string,
+    message: string,
+    actionText?: string,
+    onAction?: () => void
+  ) => {
+    const newAlert: AlertData = {
+      id: Math.random().toString(36).substring(2, 9),
+      type,
+      title,
+      message,
+      actionText,
+      onAction
+    };
+    
+    setAlerts((prev) => [newAlert, ...prev].slice(0, 4)); // Max 4 visible alerts
+
+    // Auto dismiss after 6 seconds
+    setTimeout(() => {
+      handleCloseAlert(newAlert.id);
+    }, 6000);
+  };
+
+  const handleCloseAlert = (id: string) => {
+    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  // Monitor scroll for back-to-top button visibility
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 400) {
+        setShowScrollTop(true);
+      } else {
+        setShowScrollTop(false);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Trigger welcome alert once on load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleAddAlert(
+        "info",
+        "Bienvenido a Cruz Salguero Procesal",
+        "Especialista freelance en derecho procesal civil y mercantil. Explore nuestros servicios de redacción jurídica premium.",
+        "Saber más de mí",
+        () => {
+          document.getElementById("perfil")?.scrollIntoView({ behavior: "smooth" });
+        }
+      );
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FDFBF7] text-brand-navy font-sans selection:bg-brand-gold/30 selection:text-brand-navy">
+      
+      {/* Dynamic Interactive Alerts (un poco de JavaScript para mostrar alertas) */}
+      <AlertNotification alerts={alerts} onClose={handleCloseAlert} />
+
+      {/* Main Header / Sticky Navigation */}
+      <Navbar onAddAlert={handleAddAlert} />
+
+      {/* Main App Container */}
+      <main>
+        
+        {/* Hero Section */}
+        <Hero onAddAlert={handleAddAlert} />
+
+        {/* Services Grid & Price/Scope Calculator */}
+        <Services onAddAlert={handleAddAlert} />
+
+        {/* Professional Pricing & Fee Schedule (+ $25 adjustment) */}
+        <PricingTable onAddAlert={handleAddAlert} />
+
+        {/* Process Flow & Bento Packages Grid */}
+        <HowIWork onAddAlert={handleAddAlert} />
+
+        {/* Professional Profile Section */}
+        <Profile onAddAlert={handleAddAlert} />
+
+        {/* Client Profiles & Location/Presence details */}
+        <TargetAudience onAddAlert={handleAddAlert} />
+
+        {/* Secure Contact & Virtual Scheduler Form */}
+        <ContactForm onAddAlert={handleAddAlert} />
+
+      </main>
+
+      {/* Elegant Boutique Footer */}
+      <footer className="bg-white border-t border-slate-200 py-16 relative overflow-hidden">
+        {/* Subtle glow circle */}
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+            
+            {/* Column 1: Brand details */}
+            <div className="md:col-span-5 flex flex-col items-start">
+              <div className="flex items-center gap-2 group mb-4">
+                <div className="bg-brand-slate-light p-2 rounded-sm text-brand-navy border border-slate-200 shadow-sm">
+                  <Scale className="w-5 h-5 text-brand-navy" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-base font-bold text-brand-navy tracking-wider uppercase font-serif">
+                    Cruz Salguero
+                  </span>
+                  <span className="text-[9px] text-brand-gold font-mono tracking-widest uppercase">
+                    Back Office Procesal Premium
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-brand-slate leading-relaxed max-w-sm mb-4">
+                Servicio freelance jurídico de alta especialidad en derecho procesal civil y mercantil. Soporte de producción técnica de escritos y acompañamiento estratégico por expediente para despachos de élite.
+              </p>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-sm bg-brand-slate-light border border-slate-200 text-brand-navy text-[10px] font-mono shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span className="font-bold">DISPONIBILIDAD PARA ENCARGOS ACTIVA</span>
+              </div>
+            </div>
+
+            {/* Column 2: Legal statement & CPCM values */}
+            <div className="md:col-span-4 flex flex-col justify-start">
+              <h4 className="text-xs font-bold text-brand-navy font-mono tracking-wider uppercase mb-4 flex items-center gap-1.5">
+                <Gavel className="w-4 h-4 text-brand-gold" />
+                PERSPECTIVA JUDICIAL CIVIL & MERCANTIL
+              </h4>
+              <p className="text-[11px] text-brand-slate leading-relaxed">
+                Nuestra metodología integra 15 años de conocimiento interno de las sedes de justicia civil y el dominio del CPCM (Código Procesal Civil y Mercantil) para brindar escritos redactados bajo estándares de juzgamiento real. Máxima rigurosidad formal, análisis jurisprudencial e intelectual.
+              </p>
+            </div>
+
+            {/* Column 3: Navigation Links */}
+            <div className="md:col-span-3 flex flex-col justify-start items-start">
+              <h4 className="text-xs font-bold text-brand-navy font-mono tracking-wider uppercase mb-4">
+                SECCIONES
+              </h4>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                <a href="#inicio" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Inicio</a>
+                <a href="#servicios" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Servicios</a>
+                <a href="#como-trabajo" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Cómo Trabajo</a>
+                <a href="#perfil" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Perfil</a>
+                <a href="#para-quien" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Para Quién</a>
+                <a href="#contacto" className="text-brand-slate hover:text-brand-navy transition-colors text-left font-medium">Contacto</a>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="h-px bg-slate-200 w-full mb-8" />
+
+          {/* Bottom footer text */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-left">
+              <p className="text-[11px] text-brand-slate">
+                © 2026 Cruz Salguero Procesal. Todos los derechos reservados.
+              </p>
+              <p className="text-[9px] text-brand-slate-dark mt-1 leading-normal max-w-2xl">
+                Aviso: Este sitio web describe servicios de asistencia técnica legal freelance y co-conducción procesal dirigida exclusivamente a firmas, despachos de abogados y asesores internos. Las marcas registradas y menciones CPCM corresponden a la legislación salvadoreña.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <a
+                href="mailto:cruzsalgueroerick@gmail.com"
+                className="p-2 rounded-sm bg-white border border-slate-200 text-brand-slate hover:text-brand-navy transition-colors shadow-sm"
+                title="Email direct"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+              <button
+                onClick={() => {
+                  handleAddAlert(
+                    "confidential",
+                    "Acuerdo de Confidencialidad Asegurado",
+                    "Todas las comunicaciones en este portal y por correo directo están cubiertas por secreto profesional mutuo."
+                  );
+                }}
+                className="p-2 rounded-sm bg-white border border-slate-200 text-brand-slate hover:text-brand-navy transition-colors shadow-sm cursor-pointer"
+                title="Security Protocol"
+              >
+                <Info className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </footer>
+
+      {/* Floating Back-to-Top Button */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            onClick={scrollToTop}
+            className="fixed bottom-6 left-6 z-40 bg-white/90 hover:bg-slate-100 text-brand-navy p-3 rounded-full border border-slate-200 shadow-lg cursor-pointer transition-colors"
+            title="Volver Arriba"
+          >
+            <ArrowUp className="w-5 h-5" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+    </div>
+  );
+}
